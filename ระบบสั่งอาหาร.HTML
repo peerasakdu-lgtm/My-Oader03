@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสั่งอาหาร - ส้มตำแซบหลาย</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #FF6B00;
+            --primary-dark: #E05A00;
+            --primary-light: #FFF0E6;
+            --dark-color: #2C2C2C;
+            --gold-color: #D4AF37;
+            --bg-color: #F9F9F9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--dark-color);
+            padding-bottom: 100px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #1a1a1a 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 5px solid var(--primary-color);
+            position: relative;
+        }
+
+        .header img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Customer Info Form */
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: -15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 107, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* Menu Section */
+        .category-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            color: var(--dark-color);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid #eee;
+            transition: transform 0.2s;
+        }
+
+        .menu-item:active {
+            transform: scale(0.98);
+        }
+
+        .menu-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+        }
+
+        .menu-details {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .menu-price {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-qty {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-qty:active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .qty-val {
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Floating Bottom Cart Bar */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .cart-info th {
+            text-align: left;
+        }
+
+        .total-price-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .total-price-amount {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Receipt Modal / Hidden Printable Template */
+        #receipt-template {
+            padding: 30px;
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            color: #000;
+            display: none; /* ซ่อนไว้ในหน้าเว็บปกติ จะเปิดเฉพาะตอนออก PDF */
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .receipt-table th, .receipt-table td {
+            text-align: left;
+            padding: 5px 0;
+            font-size: 14px;
+        }
+
+        .receipt-total {
+            border-top: 1px dashed #000;
+            padding-top: 10px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img src="https://drive.google.com/uc?export=view&id=1SrV-ekSPeFTCizqCQLO4lk3D6fmWQNJB" alt="ส้มตำแซบหลาย">
+        <h1>ส้มตำแซบหลาย</h1>
+        <p><i class="fa-solid fa-fire"></i> รสแซบจัดจ้าน ถึงใจทุกครก <i class="fa-solid fa-fire"></i></p>
+    </div>
+
+    <div class="container">
+        <div class="info-card">
+            <div class="form-group">
+                <label><i class="fa-solid fa-chair text-primary"></i> เลือกโต๊ะอาหาร <span style="color:red">*</span></label>
+                <select id="tableNumber" class="form-control" required>
+                    <option value="">-- กรุณาเลือกโต๊ะ --</option>
+                    <optgroup label="โซน A">
+                        <option value="A1">โต๊ะ A1</option>
+                        <option value="A2">โต๊ะ A2</option>
+                        <option value="A3">โต๊ะ A3</option>
+                        <option value="A4">โต๊ะ A4</option>
+                        <option value="A5">โต๊ะ A5</option>
+                    </optgroup>
+                    <optgroup label="โซน B">
+                        <option value="B1">โต๊ะ B1</option>
+                        <option value="B2">โต๊ะ B2</option>
+                        <option value="B3">โต๊ะ B3</option>
+                        <option value="B4">โต๊ะ B4</option>
+                        <option value="B5">โต๊ะ B5</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label><i class="fa-solid fa-user"></i> ชื่อลูกค้า <span style="color:red">*</span></label>
+                <input type="text" id="customerName" class="form-control" placeholder="กรุณากรอกชื่อของคุณ" required>
+            </div>
+        </div>
+
+        <div class="category-title">
+            <span><i class="fa-solid fa-mortar-pestle" style="color:var(--primary-color)"></i> เมนูส้มตำ & ยำ</span>
+        </div>
+        <div class="menu-grid" id="somtum-menu"></div>
+
+        <div class="category-title">
+            <span><i class="fa-solid fa-bowl-rice" style="color:var(--primary-color)"></i> เมนูข้าว</span>
+        </div>
+        <div class="menu-grid" id="rice-menu"></div>
+
+        <div class="category-title">
+            <span><i class="fa-solid fa-glass-water" style="color:var(--primary-color)"></i> เครื่องดื่ม</span>
+        </div>
+        <div class="menu-grid" id="drink-menu"></div>
+    </div>
+
+    <div class="cart-bar">
+        <div>
+            <div class="total-price-label">ราคารวมทั้งหมด</div>
+            <div class="total-price-amount"><span id="totalPriceDisplay">0</span> บาท</div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-submit" onclick="submitOrder()" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%); margin: 0;">
+                <i class="fa-solid fa-paper-plane"></i> สั่งอาหาร
+            </button>
+            <button class="btn-submit" onclick="printReceiptBottomModal()" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); margin: 0;">
+                <i class="fa-solid fa-receipt"></i> ใบเสร็จ
+            </button>
+        </div>
+    </div>
+
+    <div id="receipt-template" style="display: none; width: 100%; max-width: 400px; margin: 0 auto; padding: 20px; background: white; color: #000; font-family: 'Courier New', monospace;">
+        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 10px;">
+            <h2 style="margin: 0; font-size: 16px;">ส้มตำแซบหลาย</h2>
+            <p style="margin: 2px 0; font-size: 11px;">ใบเสร็จรับเงิน / Receipt</p>
+            <p style="margin: 2px 0; font-size: 10px;" id="rc-date-time"></p>
+            <p style="margin: 4px 0 0 0; font-size: 10px;">เลขที่: <span id="rc-receipt-id"></span></p>
+        </div>
+
+        <div style="padding: 8px 0; border-bottom: 1px solid #000; margin-bottom: 8px; font-size: 11px;">
+            <p style="margin: 1px 0;">โต๊ะ: <strong id="rc-table"></strong></p>
+            <p style="margin: 1px 0;">ชื่อ: <strong id="rc-name"></strong></p>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px;">
+            <thead>
+                <tr style="border-bottom: 1px solid #000;">
+                    <th style="text-align: left; padding: 2px;">รายการ</th>
+                    <th style="text-align: center; padding: 2px; width: 30px;">จำนวน</th>
+                    <th style="text-align: right; padding: 2px; width: 60px;">ราคา</th>
+                </tr>
+            </thead>
+            <tbody id="receipt-items" style="border-bottom: 1px solid #000;">
+            </tbody>
+        </table>
+
+        <div style="text-align: right; padding: 6px 0; font-size: 11px; border-bottom: 2px solid #000; margin-bottom: 10px;">
+            <p style="margin: 2px 0;">รวม: <span id="rc-item-count"></span> รายการ</p>
+            <p style="margin: 2px 0; font-weight: bold; font-size: 13px;">รวมทั้งสิ้น: <span id="rc-total"></span> บาท</p>
+        </div>
+
+        <div style="text-align: center; font-size: 9px; margin-top: 10px;">
+            <p>* ขอบคุณที่ใช้บริการ *</p>
+            <p>รับประทานอร่อยค่ะ</p>
+        </div>
+    </div>
+
+    <script>
+        // ใส่ URL ของ Google Apps Script Web App ที่ได้จากการ Deploy ตรงนี้
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaVx47ZRARU_eseBdFqCbx4QGTbGl4O1l8BkrGCbDyxPWWYl46hD2Ypo11gFqtgqP7Dg/exec"; 
+
+        // ข้อมูลเมนูอาหารตามที่กำหนด
+        const menuData = {
+            somtum: [
+                { id: "s1", name: "ตำไทยรสเด็ด", price: 89, img: "https://fit-d.com/image_webp/f?src=./uploads/food/88fac251e665673fe8ca06c9e1cd8d61.jpg" },
+                { id: "s2", name: "ตำป่า", price: 75, img: "https://img.wongnai.com/p/1920x0/2022/05/08/f32723b8c8244e94875bd23ba87cd97b.jpg" },
+                { id: "s3", name: "ตำลาว", price: 70, img: "https://www.lemon8-app.com/seo/image?item_id=7431165337724584464&index=0&sign=01a4a01936e3b72056cbeb4065d29d71" },
+                { id: "s4", name: "ตำปูปลาร้า", price: 75, img: "https://img.kapook.com/u/2016/surauch/cook1/j1_1.jpg" },
+                { id: "s5", name: "ตำทะเล", price: 120, img: "https://img.wongnai.com/p/1920x0/2021/02/01/5b78e66aa86145eeb6c67e9b89cc8292.jpg" },
+                { id: "s6", name: "เหลาทะเล", price: 180, img: "https://img.wongnai.com/p/1920x0/2020/10/07/c9ce65b39f204107994a73763267b361.jpg" },
+                { id: "s7", name: "ไก่ย่าง", price: 80, img: "https://food.mthai.com/app/uploads/2018/12/Grilled-Chicken-with-Turmeric.jpg" }
+            ],
+            rice: [
+                { id: "r1", name: "ข้าวเหนียว", price: 15, img: "https://ruklean.com/wp-content/uploads/2019/10/sticky-rice.jpg" },
+                { id: "r2", name: "ข้าวสวย", price: 10, img: "https://png.pngtree.com/thumb_back/fh260/background/20220718/pngtree-a-bowl-of-rice-on-a-blank-canvas-photo-image_26815234.jpg" }
+            ],
+            drinks: [
+                { id: "d1", name: "โค้ก", price: 30, img: "https://ustatic.priceza.com/img/productgroup/74146-1-l.jpg" },
+                { id: "d2", name: "น้ำเปล่า", price: 10, img: "https://img.th.my-best.com/product_images/d68638208391099f2dc353bffc6ab717.jpeg?ixlib=rails-4.3.1&q=70&lossless=0&w=800&h=800&fit=clip&s=7845671ef59dc1c5f371e538e82e78c3" },
+                { id: "d3", name: "น้ำแข็ง", price: 15, img: "https://ice-maker.happycool-th.com/wp-content/uploads/2023/09/blog-7.jpeg" },
+                { id: "d4", name: "เบียร์ช้าง", price: 70, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtkoZ959kt3yZWZNwvlFQJXuB4gI3xwNzEBw&s" },
+                { id: "d5", name: "เบียร์ลีโอ", price: 72, img: "https://whisky4.com/wp-content/uploads/leo-430x430.jpg" }
+            ]
+        };
+
+        // ตัวแปรเก็บตะกร้าสินค้า { "s1": 2, "r1": 1 }
+        let cart = {};
+        
+        // สร้างเลขที่ใบเสร็จไม่ซ้ำ
+        function generateReceiptId() {
+            const timestamp = Date.now().toString().slice(-8);
+            const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            return `RCP${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}${new Date().getDate().toString().padStart(2, '0')}-${timestamp}${random}`;
+        }
+
+        // ฟังก์ชันสลับแสดง/ซ่อน Print Section
+        function togglePrintSection() {
+            const section = document.getElementById('print-section');
+            const icon = document.getElementById('toggle-icon');
+            
+            if (section.style.display === 'none') {
+                section.style.display = 'block';
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                section.style.display = 'none';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // ฟังก์ชันเมื่อกดปุ่มออกใบเสร็จด้านล่าง
+        function printReceiptBottomModal() {
+            // สร้าง Modal สำหรับกรอกข้อมูล
+            let modalHTML = `
+            <div id="receipt-input-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+                <div style="background: white; border-radius: 15px; padding: 25px; max-width: 400px; width: 90%; box-shadow: 0 8px 30px rgba(0,0,0,0.3);">
+                    <h2 style="text-align: center; margin-bottom: 20px; color: var(--primary-color); font-size: 18px;">
+                        <i class="fa-solid fa-receipt"></i> ออกใบเสร็จ
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label style="font-weight: 600;"><i class="fa-solid fa-chair"></i> เลือกโต๊ะ</label>
+                        <select id="modal-receipt-table" class="form-control">
+                            <option value="">-- กรุณาเลือกโต๊ะ --</option>
+                            <optgroup label="โซน A">
+                                <option value="A1">โต๊ะ A1</option>
+                                <option value="A2">โต๊ะ A2</option>
+                                <option value="A3">โต๊ะ A3</option>
+                                <option value="A4">โต๊ะ A4</option>
+                                <option value="A5">โต๊ะ A5</option>
+                            </optgroup>
+                            <optgroup label="โซน B">
+                                <option value="B1">โต๊ะ B1</option>
+                                <option value="B2">โต๊ะ B2</option>
+                                <option value="B3">โต๊ะ B3</option>
+                                <option value="B4">โต๊ะ B4</option>
+                                <option value="B5">โต๊ะ B5</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="font-weight: 600;"><i class="fa-solid fa-user"></i> ชื่อลูกค้า</label>
+                        <input type="text" id="modal-receipt-name" class="form-control" placeholder="กรุณาใส่ชื่อลูกค้า">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+                        <button onclick="cancelReceiptModal()" style="padding: 12px; background: #ddd; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">ยกเลิก</button>
+                        <button onclick="proceedReceiptSelection()" style="padding: 12px; background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">ถัดไป</button>
+                    </div>
+                </div>
+            </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function cancelReceiptModal() {
+            const modal = document.getElementById('receipt-input-modal');
+            if (modal) modal.remove();
+        }
+
+        function proceedReceiptSelection() {
+            const table = document.getElementById('modal-receipt-table').value;
+            const name = document.getElementById('modal-receipt-name').value;
+
+            if (!table || !name) {
+                alert('⚠️ กรุณากรอกโต๊ะและชื่อให้ครบถ้วนครับ');
+                return;
+            }
+
+            // ปิด Modal แรก
+            cancelReceiptModal();
+
+            // เปิด Modal สำหรับเลือกรายการอาหารหลังจากปิด modal แรก
+            setTimeout(() => {
+                showReceiptItemSelection((selectedCart) => {
+                    if (Object.keys(selectedCart).length === 0) {
+                        alert('⚠️ กรุณาเลือกรายการอาหารอย่างน้อย 1 รายการครับ');
+                        return;
+                    }
+                    
+                    // ใช้ cart ที่เลือก มาสร้าง PDF
+                    generatePDF(table, name, selectedCart);
+                });
+            }, 100);
+        }
+
+        // ฟังก์ชันพิมพ์ใบเสร็จจากฟิลด์ Print Section
+        function printReceiptOnly() {
+            const table = document.getElementById('printTableNumber').value;
+            const name = document.getElementById('printCustomerName').value;
+
+            if (!table || !name) {
+                alert('⚠️ กรุณากรอกโต๊ะและชื่อให้ครบถ้วนครับ');
+                return;
+            }
+
+            // ให้ผู้ใช้เลือกรายการอาหารจากเมนู
+            showReceiptItemSelection((selectedCart) => {
+                if (Object.keys(selectedCart).length === 0) {
+                    alert('⚠️ กรุณาเลือกรายการอาหารอย่างน้อย 1 รายการครับ');
+                    return;
+                }
+                
+                // ใช้ cart ที่เลือก มาสร้าง PDF
+                const tempCart = cart;
+                cart = selectedCart;
+                generatePDF(table, name);
+                cart = tempCart;
+                
+                // ล้างฟิลด์หลังพิมพ์เสร็จ
+                document.getElementById('printTableNumber').value = '';
+                document.getElementById('printCustomerName').value = '';
+                document.getElementById('print-section').style.display = 'none';
+                document.getElementById('toggle-icon').style.transform = 'rotate(0deg)';
+            });
+        }
+
+        // ฟังก์ชันแสดง Modal สำหรับเลือกรายการอาหารเมื่อพิมพ์ใบเสร็จ
+        function showReceiptItemSelection(callback) {
+            // สร้าง Modal HTML
+            let modalHTML = `
+            <div id="receipt-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 10px;">
+                <div style="background: white; border-radius: 15px; padding: 20px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,0.5);">
+                    <h2 style="text-align: center; margin-bottom: 20px; color: var(--primary-color); font-size: 18px;">
+                        <i class="fa-solid fa-list"></i> เลือกรายการอาหาร
+                    </h2>
+                    <div id="modal-items-container" style="max-height: 50vh; overflow-y: auto; margin-bottom: 15px;"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <button onclick="cancelReceiptSelection()" style="padding: 12px; background: #ff6b6b; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: white;">ยกเลิก</button>
+                        <button onclick="confirmReceiptSelection()" style="padding: 12px; background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">ยืนยันและออกใบเสร็จ</button>
+                    </div>
+                </div>
+            </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // สร้างรายการเมนูในโมดอล
+            let modalCartData = {};
+            let itemsHTML = '';
+            
+            const allItems = [...menuData.somtum, ...menuData.rice, ...menuData.drinks];
+            
+            allItems.forEach(item => {
+                itemsHTML += `
+                <div style="display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; background: white;">
+                    <img src="${item.img}" style="width: 70px; height: 70px; border-radius: 6px; object-fit: cover; margin-right: 12px;" onerror="this.src='https://placehold.co/70x70?text=No+Image'">
+                    <div style="flex: 1;">
+                        <strong style="display: block; font-size: 14px;">${item.name}</strong>
+                        <div style="color: var(--primary-color); font-weight: 600; font-size: 13px;">${item.price} ฿</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <button onclick="decreaseModalQty('${item.id}')" style="width: 28px; height: 28px; border-radius: 50%; border: none; background: #fee; cursor: pointer; font-weight: bold; color: #ff6b6b;">-</button>
+                        <span id="modal-qty-${item.id}" style="min-width: 30px; text-align: center; font-weight: bold; font-size: 14px;">0</span>
+                        <button onclick="increaseModalQty('${item.id}')" style="width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--primary-light); color: var(--primary-color); cursor: pointer; font-weight: bold;">+</button>
+                    </div>
+                </div>
+                `;
+            });
+            
+            document.getElementById('modal-items-container').innerHTML = itemsHTML;
+            
+            // เก็บ callback เพื่อใช้ในฟังก์ชันอื่น
+            window.receiptModalCallback = callback;
+            window.receiptModalCart = modalCartData;
+            window.receiptModalItems = allItems;
+        }
+
+        function decreaseModalQty(itemId) {
+            if (window.receiptModalCart[itemId]) {
+                window.receiptModalCart[itemId]--;
+                if (window.receiptModalCart[itemId] <= 0) {
+                    delete window.receiptModalCart[itemId];
+                    document.getElementById(`modal-qty-${itemId}`).innerText = 0;
+                } else {
+                    document.getElementById(`modal-qty-${itemId}`).innerText = window.receiptModalCart[itemId];
+                }
+            }
+        }
+
+        function increaseModalQty(itemId) {
+            if (!window.receiptModalCart[itemId]) {
+                window.receiptModalCart[itemId] = 0;
+            }
+            window.receiptModalCart[itemId]++;
+            document.getElementById(`modal-qty-${itemId}`).innerText = window.receiptModalCart[itemId];
+        }
+
+        function cancelReceiptSelection() {
+            document.getElementById('receipt-modal').remove();
+        }
+
+        function confirmReceiptSelection() {
+            const callback = window.receiptModalCallback;
+            const selectedCart = window.receiptModalCart;
+            
+            console.log('Selected Cart:', selectedCart);
+            
+            document.getElementById('receipt-modal').remove();
+            callback(selectedCart);
+        }
+
+        // ฟังก์ชันสร้างเมนูแสดงผลในหน้าเว็บ
+        function renderMenu() {
+            const renderGroup = (items, elementId) => {
+                const container = document.getElementById(elementId);
+                container.innerHTML = items.map(item => `
+                    <div class="menu-item">
+                        <img src="${item.img}" class="menu-img" alt="${item.name}" onerror="this.src='https://placehold.co/150x150?text=No+Image'">
+                        <div class="menu-details">
+                            <div>
+                                <div class="menu-name">${item.name}</div>
+                                <div class="menu-price">${item.price} บาท</div>
+                            </div>
+                            <div class="quantity-control">
+                                <button class="btn-qty" onclick="updateQty('${item.id}', -1)">-</button>
+                                <span class="qty-val" id="qty-${item.id}">0</span>
+                                <button class="btn-qty" onclick="updateQty('${item.id}', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            renderGroup(menuData.somtum, 'somtum-menu');
+            renderGroup(menuData.rice, 'rice-menu');
+            renderGroup(menuData.drinks, 'drink-menu');
+        }
+
+        // ฟังก์ชันอัปเดตจำนวนสินค้า
+        function updateQty(id, change) {
+            if (!cart[id]) cart[id] = 0;
+            cart[id] += change;
+
+            if (cart[id] <= 0) {
+                delete cart[id];
+                document.getElementById(`qty-${id}`).innerText = 0;
+            } else {
+                document.getElementById(`qty-${id}`).innerText = cart[id];
+            }
+            calculateTotal();
+        }
+
+        // ฟังก์ชันคำนวณราคารวมทั้งหมด
+        function calculateTotal() {
+            let total = 0;
+            const allItems = [...menuData.somtum, ...menuData.rice, ...menuData.drinks];
+            
+            for (let id in cart) {
+                const item = allItems.find(i => i.id === id);
+                if (item) {
+                    total += item.price * cart[id];
+                }
+            }
+            document.getElementById('totalPriceDisplay').innerText = total.toLocaleString();
+            return total;
+        }
+
+        // หาข้อมูล Item จาก ID
+        function getItemById(id) {
+            return [...menuData.somtum, ...menuData.rice, ...menuData.drinks].find(i => i.id === id);
+        }
+
+        // ฟังก์ชันส่งออเดอร์และการจัดการ PDF
+        function submitOrder() {
+            const table = document.getElementById('tableNumber').value;
+            const name = document.getElementById('customerName').value;
+            const total = calculateTotal();
+
+            if (!table || !name) {
+                alert('⚠️ กรุณาเลือกโต๊ะและกรอกชื่อลูกค้าก่อนสั่งอาหารครับ');
+                return;
+            }
+
+            if (total <= 0) {
+                alert('⚠️ กรุณาเลือกเมนูอาหารอย่างน้อย 1 รายการครับ');
+                return;
+            }
+
+            // แสดงหน้ายืนยันรายการที่สั่ง
+            showOrderReview(table, name, total);
+        }
+
+        // ฟังก์ชันแสดงหน้ายืนยันรายการที่สั่ง
+        function showOrderReview(table, name, total) {
+            let reviewHTML = `
+            <div id="order-review-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 10px;">
+                <div style="background: white; border-radius: 15px; padding: 20px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,0.3);">
+                    <h2 style="text-align: center; margin-bottom: 20px; color: var(--primary-color); font-size: 18px;">
+                        <i class="fa-solid fa-check-circle"></i> ยืนยันรายการสั่งอาหาร
+                    </h2>
+                    
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                        <p style="margin: 5px 0;"><strong>โต๊ะ:</strong> <span style="color: var(--primary-color); font-size: 16px; font-weight: bold;">${table}</span></p>
+                        <p style="margin: 5px 0;"><strong>ชื่อลูกค้า:</strong> ${name}</p>
+                    </div>
+                    
+                    <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px; max-height: 300px; overflow-y: auto;">
+                        <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 14px; color: #333;">รายการที่สั่ง:</h3>
+                        <div id="review-items-list" style="font-size: 14px;"></div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #FFF0E6 0%, #FFE8D0 100%); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 2px solid var(--primary-color);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 18px;">
+                            <span style="font-weight: 600;">ราคารวมทั้งสิ้น:</span>
+                            <span style="color: var(--primary-color); font-weight: bold; font-size: 20px;">${total.toLocaleString()} ฿</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <button onclick="cancelOrderReview()" style="padding: 12px; background: #ddd; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">ยกเลิก</button>
+                        <button onclick="confirmAndPrintReceipt('${table}', '${name}')" style="padding: 12px; background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">ยืนยันและออกใบเสร็จ</button>
+                    </div>
+                </div>
+            </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', reviewHTML);
+            
+            // สร้างรายการสินค้าในหน้ายืนยัน
+            let reviewItemsHTML = '';
+            const allItems = [...menuData.somtum, ...menuData.rice, ...menuData.drinks];
+            
+            for (let id in cart) {
+                const item = allItems.find(i => i.id === id);
+                if (item) {
+                    const itemTotal = item.price * cart[id];
+                    reviewItemsHTML += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+                            <div>
+                                <strong style="display: block;">${item.name}</strong>
+                                <span style="color: #666; font-size: 12px;">ราคา: ${item.price} ฿ x ${cart[id]} = ${itemTotal.toLocaleString()} ฿</span>
+                            </div>
+                            <span style="background: var(--primary-light); color: var(--primary-color); padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 13px;">${cart[id]}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            document.getElementById('review-items-list').innerHTML = reviewItemsHTML;
+        }
+
+        function cancelOrderReview() {
+            const modal = document.getElementById('order-review-modal');
+            if (modal) modal.remove();
+        }
+
+        function confirmAndPrintReceipt(table, name) {
+            // บันทึกข้อมูลไป Google Sheets
+            let orderDetails = [];
+            const allItems = [...menuData.somtum, ...menuData.rice, ...menuData.drinks];
+            const total = calculateTotal();
+            
+            for (let id in cart) {
+                const item = allItems.find(i => i.id === id);
+                if (item) {
+                    orderDetails.push(`${item.name} x ${cart[id]}`);
+                }
+            }
+
+            const payload = {
+                table: table,
+                name: name,
+                items: orderDetails.join(', '),
+                totalPrice: total
+            };
+
+            if(APPS_SCRIPT_URL !== "YOUR_APPS_SCRIPT_URL_HERE") {
+                fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).then(() => {
+                    console.log("บันทึกสำเร็จ");
+                }).catch(err => console.log("เกิดข้อผิดพลาด: " + err));
+            }
+
+            // ปิด Modal
+            cancelOrderReview();
+
+            // สร้าง PDF ใบเสร็จ
+            generatePDF(table, name);
+        }
+
+        // ฟังก์ชันพิมพ์ใบเสร็จ PDF
+        function generatePDF(table, name, selectedCart = null) {
+            const receiptId = generateReceiptId();
+            const now = new Date();
+            const dateTimeString = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getFullYear() + 543} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            document.getElementById('rc-receipt-id').innerText = receiptId;
+            document.getElementById('rc-table').innerText = table;
+            document.getElementById('rc-name').innerText = name;
+            document.getElementById('rc-date-time').innerText = dateTimeString;
+
+            const cartToUse = selectedCart || cart;
+
+            let tbodyHtml = '';
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            for (let id in cartToUse) {
+                const item = getItemById(id);
+                const itemTotal = item.price * cartToUse[id];
+                totalItems += cartToUse[id];
+                totalPrice += itemTotal;
+                
+                tbodyHtml += `
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 4px; text-align: left;">${item.name}</td>
+                        <td style="padding: 4px; text-align: center;">${cartToUse[id]}</td>
+                        <td style="padding: 4px; text-align: right;">${itemTotal.toLocaleString()} ฿</td>
+                    </tr>
+                `;
+            }
+            
+            document.getElementById('receipt-items').innerHTML = tbodyHtml;
+            document.getElementById('rc-item-count').innerText = totalItems;
+            document.getElementById('rc-total').innerText = totalPrice.toLocaleString();
+
+            const element = document.getElementById('receipt-template');
+            element.style.display = 'block';
+
+            const opt = {
+                margin:       5,
+                filename:     `Receipt_${table}_${name}_${receiptId}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a5', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.display = 'none';
+                alert('🎉 ดาวน์โหลดใบเสร็จเรียบร้อยแล้ว!');
+                cart = {};
+                renderMenu();
+                calculateTotal();
+                document.getElementById('customerName').value = '';
+                document.getElementById('tableNumber').value = '';
+            }).catch(err => {
+                element.style.display = 'none';
+                alert('⚠️ เกิดข้อผิดพลาด: ' + err);
+            });
+        }
+
+        // เริ่มต้นสร้างหน้าเมนูเมื่อเปิดเว็บ
+        window.onload = renderMenu;
+    </script>
+</body>
+</html>
